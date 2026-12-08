@@ -26,7 +26,7 @@ def req_json(r):
 @router.post("/auth/login")
 def login(data:LoginRequest,db:Session=Depends(get_db)):
     u=db.scalar(select(User).where((User.username==data.username)|(User.email==data.username)))
-    if not u or not verify_password(data.password,u.password_hash): raise HTTPException(401,"Invalid credentials")
+    if not u or not u.is_active or not verify_password(data.password,u.password_hash): raise HTTPException(401,"Invalid credentials")
     u.last_login_at=datetime.now(timezone.utc); db.commit()
     return {"access_token":create_access_token(u.id),"token_type":"bearer","user":user_json(u)}
 
